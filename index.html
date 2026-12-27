@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>客服分流对照表 · Intent Review</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142e32;--green:#09644e;--orange:#a13715;--rule:#d8e2dd;--dim:#516867}
+body{font:15px/1.6 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:#f6f7f2;margin:0}
+main{max-width:1150px;margin:auto;padding:32px 32px 50px}
+header,.flex,.actions,.group,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.flex{justify-content:space-between} header{padding-bottom:17px;border-bottom:1px solid var(--rule)}
+.logo{background:var(--green);border-radius:8px;width:32px;height:32px;display:grid;place-items:center}
+h1{font-size:19px;margin:0} .wordmark{letter-spacing:1.2px;font-size:12px}small,.sub,.wordmark,footer{color:var(--dim)}
+button,input,select{font:inherit;color:inherit;background:white;border:1px solid #bdd0c9;padding:8px 14px;border-radius:8px}
+button,select{cursor:pointer}button{font-weight:550;font-size:14px}button:hover{background:#e4f2e7}.primary,.primary:hover{background:var(--green);color:white;border-color:var(--green)}
+:focus-visible{outline:3px solid #379ad6;outline-offset:3px}
+#source{display:inline-block;font-size:13px;background:#e3edde;border-radius:6px;padding:4px 10px;color:#275743}
+h2{font-size:clamp(23px,3.2vw,34px);letter-spacing:-.6px;line-height:1.35;margin:9px 0}
+.hero{margin:26px 0 21px}p{margin:0}
+.stats{display:grid;grid-template-columns:1.3fr repeat(3,1fr);border:1px solid var(--rule);background:#fff;border-radius:14px;overflow:hidden}
+.stat{padding:18px 24px;border-left:1px solid var(--rule)}.stat:first-child{background:#103f38;color:white;border:0}
+.stat:first-child small{color:#cae4d8}.num{display:block;font-size:29px;font-weight:680;line-height:1.35;margin-top:4px;font-variant-numeric:tabular-nums}
+.red{color:var(--orange)}.green{color:var(--green)}
+.bar{height:8px;display:flex;gap:3px;margin:20px 0 11px;border-radius:8px;overflow:hidden}
+.bar div{min-width:3px}
+#legend{gap:20px;font-size:13px;color:var(--dim)}
+.dot{width:10px;height:10px;display:inline-block;margin-right:7px;border-radius:3px}
+.box{margin-top:26px;background:white;border:1px solid var(--rule);border-radius:13px;overflow:hidden}
+.tabs{gap:6px}.tabs button{border:0;padding:8px 12px;background:transparent}
+.tabs button[aria-pressed=true]{background:#e8f1ee;color:var(--green)}
+.tabs button:first-child[aria-pressed=true]{color:var(--orange);background:#ffede4}
+#search{max-width:190px}
+.toolbar{padding:14px 16px;border-bottom:1px solid var(--rule)}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left;table-layout:fixed}
+thead{background:#f2f6f2;color:var(--dim)}th{font-weight:500}
+th,td{padding:12px 17px;overflow-wrap:anywhere;vertical-align:top}
+tbody tr+tr{border-top:1px solid #e7ede9}
+td:first-child{color:var(--dim);font-variant-numeric:tabular-nums}td:nth-child(3){font-weight:600}
+.tag{font-size:13px;padding:4px 7px;border-radius:6px;display:inline-block;white-space:nowrap;background:#edf2ef}
+.tag.red{background:#ffede4}.tag.green{background:#e0f3ed}.invalid{color:var(--orange)}
+#msg{min-height:0;color:var(--orange);font-size:14px}#msg:not(:empty){margin:15px 0}
+#pages{padding:12px 18px;border-top:1px solid var(--rule);font-size:14px}
+button:disabled{opacity:.45;cursor:default}
+footer{margin-top:19px;font-size:13px;line-height:1.9}
+@media(max-width:820px){
+ main{padding:18px 15px}.stat{padding:13px}.stats{grid-template-columns:1fr 1fr}.stat:nth-child(n+3){border-top:1px solid var(--rule)}.num{font-size:24px}
+ .wordmark{display:none}th,td{padding:10px}.tabs button{font-size:13px;padding:6px 7px}#legend{gap:8px 16px}
+ .toolbar{padding:12px} .actions{gap:6px}#search{max-width:154px}button,select,input{padding:7px 10px}
+}
+@media(max-width:650px){
+ table,tbody,tr,td{display:block;width:100%}thead,colgroup{display:none}tr{padding:12px 15px}
+ td{padding:3px 0;display:grid;grid-template-columns:76px minmax(0,1fr);align-items:baseline}
+ td::before{content:attr(data-label);font-size:13px;color:var(--dim);font-weight:400}
+ td:last-child span{justify-self:start}.hero{margin-top:20px}
+}
+</style>
+<main>
+<header>
+ <div class="group"><div class="logo"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#ddffaf" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h16m-5-5 5 5-5 5M21 17H5m5 5-5-5 5-5"/></svg></div>
+ <h1>客服分流对照表</h1><span class="wordmark">INTENT REVIEW</span></div>
+ <div class="actions"><button id="reset">恢复示例</button><button id="template">下载模板</button><button class="primary" id="load">导入 CSV</button><input hidden type="file" id="file" accept=".csv,text/csv"></div>
+</header>
+<div id="msg" role="alert"></div>
+<div class="hero">
+ <span id="source"></span><h2 id="title"></h2><p class="sub" id="explain"></p>
+</div>
+<div class="stats" id="stats"></div><div id="bar" class="bar" aria-hidden="true"></div><div id="legend" class="group"></div>
+<div class="box">
+ <div class="flex toolbar"><div class="tabs" aria-label="按分类结果筛选"></div>
+ <div class="actions"><input type="search" id="search" placeholder="搜索问句或编号" aria-label="搜索问句或编号"><button id="export">导出所选结果</button></div></div>
+ <table aria-label="同一批样本的两版预测结果">
+ <colgroup><col style="width:10%"><col style="width:38%"><col style="width:13%"><col style="width:13%"><col style="width:13%"><col style="width:13%"></colgroup>
+ <thead><tr><th>编号</th><th>顾客问句</th><th>标准分类</th><th>旧版预测</th><th>新版预测</th><th>变化</th></tr></thead><tbody id="rows"></tbody></table>
+ <div class="flex" id="pages"><span id="count" role="status"></span><div class="actions"><button id="prev">上一页</button><button id="next">下一页</button></div></div>
+</div>
+<footer>仅在本地计算，不上传、不保存记录。请先脱敏。CSV 文件使用 UTF-8 编码，列名按模板填写。<br>逐行比较同一问句的标准分类和两版预测，去除首尾空白后精确匹配。缺少预测计错。导出范围包括筛选后的所有页。</footer>
+</main>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const fields=['id','text','expected','before','after'];
+const labels=['新增错分','已纠正','仍然错分','两版正确','全部'];
+const colors=['#dc663c','#239375','#ecbb62','#bfd6cb'];
+const demo=[
+ ['退回去的快递到哪了？','物流查询','物流查询','退换货'],
+ ['我还没买，尺码不合适能换吗？','售前咨询','售前咨询','退换货'],
+ ['物流我自己查过了，我要投诉虚假签收。','投诉建议','投诉建议','物流查询'],
+ ['换新的那台明天能送到吗？','物流查询','物流查询','退换货'],
+ ['售后显示仓库签收，什么时候退款？','退换货','物流查询','退换货'],
+ ['买两套可以合用一张券吗？','售前咨询','投诉建议','售前咨询'],
+ ['取件员一直不来，我要投诉。','投诉建议','物流查询','投诉建议'],
+ ['我下单了，包裹什么时候发？','物流查询','售前咨询','物流查询'],
+ ['还没下单，寄到上海要多久？','售前咨询','物流查询','物流查询'],
+ ['我申请换码后一直没人审核。','退换货','物流查询','投诉建议'],
+ ['别给我换了，怎么申请退货？','退换货','退换货','退换货'],
+ ['寄来的是另外一个颜色，我想换。','退换货','退换货','退换货'],
+ ['现在还有深蓝色吗？','售前咨询','售前咨询','售前咨询'],
+ ['包裹到了哪个站点？','物流查询','物流查询','物流查询'],
+ ['建议把礼品包装的选项放在付款前。','投诉建议','投诉建议','投诉建议'],
+ ['麻烦登记一下，客服一直让我重复讲。','投诉建议','投诉建议','投诉建议']
+].map((row,i)=>['Q'+String(i+1).padStart(2,'0'),...row]);
+const kind=r=>r[3]===r[2]?(r[4]===r[2]?3:0):(r[4]===r[2]?1:2);
+function parseCSV(raw){
+ const s=raw.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
+ let all=[], row=[], value='', quoted=false, ended=false;
+ for(let i=0;i<=s.length;i++){
+  const ch=i===s.length?'\n':s[i];
+  if(quoted){
+   if(ch!=='"')value+=ch;
+   else if(s[i+1]==='"'){value+='"';i++}
+   else{quoted=false;ended=true}
+  }else if(ch===','||ch==='\n'){
+   row.push(value.trim()); value=''; ended=false;
+   if(ch==='\n'){if(row.length!==1||row[0])all.push(row);row=[]}
+  }else if(ended)throw Error('引号结束后应紧接逗号或换行。');
+  else if(ch==='"'){if(value)throw Error('字段中引号格式不正确。');quoted=true}
+  else value+=ch;
+ }
+ if(quoted)throw Error('CSV 的引号未闭合。');
+ if(all.length<2||all.length>20001)throw Error('请提供 1 至 20,000 行数据。');
+ const head=all.shift();
+ if(head.length!==5||fields.some((x,i)=>head[i]!==x))throw Error('表头必须为 '+fields.join(','));
+ const ids=new Set();
+ all.forEach((r,i)=>{
+  if(r.length!==5||!r[0]||!r[1]||!r[2])throw Error('第 '+(i+1)+' 条数据缺少编号、问句或标准分类，或列数错误。');
+  if(ids.has(r[0]))throw Error('第 '+(i+1)+' 条数据的编号重复。');
+  ids.add(r[0]);
+ });
+ return all;
+}
+const plain=v=>/^[=+@\-＝＋＠－\t\r\n]/.test(v)?"'"+v:v;
+const csv=rows=>'\uFEFF'+rows.map(r=>r.map(v=>'"'+plain(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+function download(name,rows){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([csv(rows)],{type:'text/csv;charset=utf-8'}));
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+let batch=[], active=0,page=0,filtered=[];
+const size=40;
+function node(tag,value,cls=''){
+ const n=document.createElement(tag);n.textContent=value;n.className=cls;return n;
+}
+function render(){
+ const search=$('#search').value.trim().toLowerCase();
+ filtered=batch.filter(r=>(active===4||kind(r)===active)&&(!search||r[0].toLowerCase().includes(search)||r[1].toLowerCase().includes(search)));
+ const start=page*size, end=Math.min(start+size,filtered.length);
+ const table=$('#rows');table.replaceChildren();
+ const headers=[...document.querySelectorAll('th')].map(t=>t.textContent);
+ for(const r of filtered.slice(start,end)){
+  let tr=document.createElement('tr');
+  r.forEach((v,i)=>{
+   const td=node('td',v||'未预测',i>=3&&r[2]!==v?'invalid':'');
+   td.dataset.label=headers[i];tr.append(td);
+  });
+  const state=kind(r),td=node('td','');td.dataset.label=headers[5];
+  td.append(node('span',labels[state],'tag '+(['red','green'][state]||'')));tr.append(td);table.append(tr);
+ }
+ document.querySelectorAll('.tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+ $('#count').textContent=filtered.length?'第 '+(start+1)+'–'+end+' 条，共 '+filtered.length+' 条':'没有符合条件的问句';
+ $('#prev').disabled=page===0;$('#next').disabled=end===filtered.length;$('#export').disabled=!filtered.length;
+}
+function review(rows,source){
+ batch=rows;$('#search').value='';page=0;$('#msg').textContent='';
+ let n=rows.length,counts=[0,0,0,0];rows.forEach(r=>counts[kind(r)]++);
+ const [lost,gained,bad,good]=counts, before=good+lost,after=good+gained;
+ active=lost?0:bad?2:gained?1:4;
+ $('#source').textContent=source+'　·　'+n+' 条';
+ $('#title').textContent=(before===after?'准确率持平':before<after?'准确率提升':'准确率下降')+'，'+(lost?'有 '+lost+' 条原本答对的问句被分错了':'没有新增错分');
+ $('#explain').textContent='新版纠正 '+gained+' 条，新增错分 '+lost+' 条。两版都分错的 '+bad+' 条也值得复核。';
+ const percent=x=>(x*100/n).toFixed(2).replace(/\.00$/,'')+'%';
+ const stats=$('#stats');stats.replaceChildren();
+ for(const [label,num,cls] of [['新版准确率',percent(after),''],['旧版准确率',percent(before),''],['新增错分',lost+' 条','red'],['已纠正',gained+' 条','green']]){
+  let d=node('div','','stat');d.append(node('small',label),node('strong',num,'num '+cls));stats.append(d)
+ }
+ $('#bar').replaceChildren();$('#legend').replaceChildren();
+ counts.forEach((num,i)=>{
+  if(num){const b=node('div','');b.style.flex=num;b.style.background=colors[i];$('#bar').append(b)}
+  const dot=node('span','','dot');dot.style.background=colors[i];const l=node('span',labels[i]+' '+num);l.prepend(dot);$('#legend').append(l)
+ });
+ render();
+}
+labels.forEach((label,i)=>{const b=node('button',label);b.onclick=()=>{active=i;page=0;render()};$('.tabs').append(b)});
+$('#search').oninput=()=>{page=0;render()};
+$('#prev').onclick=()=>{page--;render()};$('#next').onclick=()=>{page++;render()};
+$('#reset').onclick=()=>review(demo,'虚构示例 · 手工标注两版预测');
+$('#template').onclick=()=>download('intent-example.csv',[fields,...demo]);
+$('#export').onclick=()=>download('review.csv',[[...fields,'change'],...filtered.map(r=>[...r,labels[kind(r)]])]);
+$('#load').onclick=()=>$('#file').click();
+$('#file').onchange=async ev=>{
+ const f=ev.target.files[0];if(!f)return;
+ ev.target.value='';
+ try{
+  if(f.size>5000000)throw Error('文件超过 5 MB，请拆分后导入。');
+  const decoded=new TextDecoder('utf-8',{fatal:true}).decode(await f.arrayBuffer());
+  review(parseCSV(decoded),'本地导入');
+ }catch(err){$('#msg').textContent='导入失败，仍显示上一批。'+err.message;}
+};
+$('#reset').click();
+</script>
+</html>
